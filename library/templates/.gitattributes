@@ -1,0 +1,3 @@
+# The byte before a Hole may be a literal space. Preserve exact prompt bytes.
+*/structure.jsonl text eol=lf -filter -ident !working-tree-encoding
+*/text/* -text -filter -ident !working-tree-encoding whitespace=-blank-at-eol

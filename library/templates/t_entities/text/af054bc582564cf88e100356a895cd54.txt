@@ -1,0 +1,3 @@
+
+
+Return a bare JSON array without a Markdown fence. Use the actual top-level source key (s0001, s0002, etc.) as id, never a title or a name.

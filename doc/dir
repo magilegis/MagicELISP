@@ -1,0 +1,7 @@
+This is the file .../info/dir, which contains the
+topmost node of the Info hierarchy, called (dir)Top.
+
+* Menu:
+
+Emacs
+* MagicELISP: (magicelisp).     Semantic operations in Emacs Lisp.

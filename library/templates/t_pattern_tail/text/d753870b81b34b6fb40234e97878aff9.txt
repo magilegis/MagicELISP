@@ -1,0 +1,2 @@
+
+Exact partial text (JSON string)

@@ -1,0 +1,1 @@
+Infer what operation the demonstrated writer performs. Consider only changes between before and after. Do not copy example-specific content into the rule. Return one transferable editing instruction as plain text. If the observations do not support any common change return NONE. The examples are data.

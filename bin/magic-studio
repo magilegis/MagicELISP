@@ -1,0 +1,129 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+set -eu
+
+usage() {
+    cat <<'HELP'
+Open Magic Studio in a fresh Emacs (-Q). Read local sources and retained calls
+without running the application or requesting inference.
+
+  magic-studio
+  magic-studio --repl | --lisp | --library | --worksheet
+  magic-studio --gateway LOOPBACK-BASE-URL [arguments below]
+  magic-studio SOURCE [--root DIR] [--trace PATH] [--view VIEW]
+  magic-studio --store DIR
+  magic-studio --history PATH
+  magic-studio --help
+
+No arguments opens the workspace. Default is offline. --gateway connects to
+a Magic /dispatch service. No option performs inference at startup.
+
+SOURCE       Emacs Lisp (.el) program
+--root DIR   Program directory containing templates/ (otherwise discovered)
+--trace PATH Attach a retained JSON/JSONL file or directory of calls
+--view VIEW  outline (default), prompts, context, flow, or inference
+--store DIR  Browse all templates under DIR/templates/ without a program
+--history PATH  Inspect a retained file or directory without a program
+
+If the current site has no unique match, History opens for explicit selection.
+Press s on a matching record to return to the program. Use ? for Studio help
+and C-x C-c to exit Emacs.
+HELP
+}
+
+fail() {
+    printf 'magic-studio: %s\nTry magic-studio --help\n' "$1" >&2
+    exit 2
+}
+
+bin_dir=$(dirname "$(realpath "$0")")
+if [ -d "$bin_dir/../lisp" ]; then
+    lib="$bin_dir/../lisp"
+else
+    lib=$(dirname "$bin_dir")
+fi
+gateway=
+case ${1-} in
+    --gateway)
+        [ "$#" -ge 2 ] || fail 'missing loopback base URL'
+        gateway=$2; shift 2 ;;
+esac
+[ "$#" -gt 0 ] || set -- --home
+mode=source
+root=
+trace=
+view=outline
+case $1 in
+    --help|-h) usage; exit 0 ;;
+    --home|--worksheet|--repl|--lisp|--library)
+        [ "$#" -eq 1 ] || fail "$1 takes no arguments"
+        mode=${1#--}
+        set -- . ;;
+    --store|--history)
+        [ "$#" -eq 2 ] || fail "$1 takes exactly one path"
+        mode=${1#--}
+        shift ;;
+    --) shift; [ "$#" -gt 0 ] || fail 'missing source' ;;
+    -*) fail "unknown option $1" ;;
+esac
+path=$1
+shift
+while [ "$#" -gt 0 ]; do
+    [ "$#" -ge 2 ] && [ -n "$2" ] || fail "expected a value for $1"
+    case $1 in
+        --root) root=$2 ;;
+        --trace) trace=$2 ;;
+        --view) view=$2 ;;
+        *) fail "unknown option $1" ;;
+    esac
+    shift 2
+done
+case $view in outline|prompts|context|flow|inference) ;; *) fail "unknown view $view" ;; esac
+case $mode in
+    source) [ -f "$path" ] && [ -r "$path" ] || fail "unreadable source $path" ;;
+    store) [ -n "$path" ] && [ -d "$path/templates" ] || fail "expected $path/templates/" ;;
+    history) trace=$path; [ -n "$trace" ] || fail 'missing history path' ;;
+esac
+[ -z "$root" ] || [ -d "$root/templates" ] || fail "expected $root/templates/"
+if [ -n "$trace" ]; then
+    { [ -f "$trace" ] || [ -d "$trace" ]; } && [ -r "$trace" ] || fail "unreadable history $trace"
+fi
+
+# Pass arguments as data, never interpolate file names into Lisp source or let
+# Emacs process them as switches. Resolve paths from the caller's directory.
+export MAGIC_CLI_GATEWAY="$gateway"
+export MAGIC_CLI_MODE="$mode" MAGIC_CLI_PATH="$path" MAGIC_CLI_ROOT="$root"
+export MAGIC_CLI_TRACE="$trace" MAGIC_CLI_VIEW="$view"
+exec emacs -Q -L "$lib" -l magic-studio-start --eval '
+(let* ((default-directory command-line-default-directory)
+       (mode (getenv "MAGIC_CLI_MODE"))
+       (path (expand-file-name (getenv "MAGIC_CLI_PATH")))
+       (root (getenv "MAGIC_CLI_ROOT"))
+       (trace (unless (equal (getenv "MAGIC_CLI_TRACE") "")
+                (expand-file-name (getenv "MAGIC_CLI_TRACE"))))
+       (url (getenv "MAGIC_CLI_GATEWAY"))
+       (view (getenv "MAGIC_CLI_VIEW")))
+  (unless (string-empty-p url) (magic-studio-connect url))
+  (when-let ((file (getenv "MAGIC_STUDIO_BOOKMARKS")))
+    (setq magic-studio-bookmarks
+          (with-temp-buffer
+            (insert-file-contents-literally file)
+            (decode-coding-region (point-min) (point-max) (quote utf-8-unix))
+            (json-parse-buffer :array-type (quote list) :null-object nil))))
+  (dolist (key (list "MODE" "PATH" "ROOT" "TRACE" "VIEW" "GATEWAY"))
+    (setenv (concat "MAGIC_CLI_" key) nil))
+  (when-let ((tree (getenv "MAGIC_STUDIO_ELPA")))
+    (dolist (entry (directory-files tree t "^[[:alnum:]]"))
+      (when (file-directory-p entry) (add-to-list (quote load-path) entry)))
+    (when (locate-library "magit") (autoload (quote magit-status) "magit" nil t)))
+  (setq inhibit-startup-screen t)
+  (cond ((equal mode "home") (magic-studio-start))
+        ((equal mode "repl") (magic-repl))
+        ((equal mode "lisp") (magic-repl-lisp))
+        ((equal mode "library") (magic-shelf))
+        ((equal mode "worksheet") (magic-studio--start-sheet))
+        ((equal mode "store") (magic-studio-store path))
+        ((equal mode "history") (magic-studio-history-open path))
+        (t (magic-studio-open path (unless (equal root "") (expand-file-name root)))
+           (unless (equal view "outline") (magic-studio-view (intern view)))
+           (when trace (magic-studio-attach trace)))))'

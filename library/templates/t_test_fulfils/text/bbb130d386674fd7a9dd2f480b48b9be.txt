@@ -1,0 +1,2 @@
+Does the candidate establish actual performance of this requirement including its stated conditions? Plans, tests of a different path, or partial delivery are insufficient.
+Purpose: 

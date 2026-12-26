@@ -1,0 +1,3 @@
+
+
+Return just the JSON array of hole and criterion pairs.

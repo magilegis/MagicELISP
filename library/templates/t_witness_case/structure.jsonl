@@ -1,0 +1,9 @@
+{"schema":"magic.template/1"}
+{"id":"8c6a8d3cd1ee420fa85f7be30b443c53","text":"text/8c6a8d3cd1ee420fa85f7be30b443c53.txt","encoding":"utf8-raw"}
+{"id":"5e4f76d99e45460c830f0b7076da89ab","hole":"first"}
+{"id":"b7e35e36c7ea4183a2403e7a748138d7","text":"text/b7e35e36c7ea4183a2403e7a748138d7.txt","encoding":"utf8-raw"}
+{"id":"134e701fada94ddf81aacef445c9a722","hole":"second"}
+{"id":"ec86d5356960451a99bfca50fee9d495","text":"text/ec86d5356960451a99bfca50fee9d495.txt","encoding":"utf8-raw"}
+{"id":"a3273b0df4164a4e8b3d5af258981b3f","hole":"context"}
+{"id":"f23f432694a94f86952dbaff46c739b8","text":"text/f23f432694a94f86952dbaff46c739b8.txt","encoding":"utf8-raw"}
+{"id":"d4e2e8a8d66a44aab64dec6b87937a42","hole":"form"}

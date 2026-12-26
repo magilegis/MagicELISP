@@ -1,0 +1,7 @@
+{"schema":"magic.template/1"}
+{"id":"7da4a8ae19854b3e9751f457762e96d2","text":"text/7da4a8ae19854b3e9751f457762e96d2.txt","encoding":"utf8-raw"}
+{"id":"54f3feafbb754084b7fc67f41e0938aa","hole":"question"}
+{"id":"f390d8010ab84ca985ed0392e1441aca","text":"text/f390d8010ab84ca985ed0392e1441aca.txt","encoding":"utf8-raw"}
+{"id":"222ab535fcb54c6bbc54685f901ec8d9","hole":"positive"}
+{"id":"f4666deb18034b7697eef73bbf2ddd40","text":"text/f4666deb18034b7697eef73bbf2ddd40.txt","encoding":"utf8-raw"}
+{"id":"f23d09fc5d6b455eb27574a47670e14a","hole":"negative"}

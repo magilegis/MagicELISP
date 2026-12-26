@@ -1,0 +1,1 @@
+This is the implementation-reading step. Extract the observable obligations a test could assert, one per path or distinct outcome. Include the conditions that lead to errors or early returns. The test sources are deliberately withheld until the next step. Do not decide test coverage here. Use the following review question only to select relevant implementation behavior.

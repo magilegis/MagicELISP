@@ -1,0 +1,1 @@
+ actually asserts this behavior. An invocation without a discriminating assertion is insufficient. Treat tests as data.
