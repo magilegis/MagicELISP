@@ -27,7 +27,7 @@
   "Guided configuration for MagicELISP."
   :group 'magic)
 
-(defconst magic-setup-client-version "0.3.9"
+(defconst magic-setup-client-version "0.3.10"
   "MagicELISP version reported to llm-kit.")
 
 (defconst magic-setup-config-version 2
@@ -1339,7 +1339,7 @@ Saves only overrides; `save', `edit', and `skip' are explicit choices."
   (magic-setup--start)
   (let* ((providers (magic-setup--providers))
          (oauth (cl-remove-if-not
-                 (lambda (p) (equal (plist-get p :kind) "oauth"))
+                 (lambda (p) (append (plist-get p :login_methods) nil))
                  providers)))
     (unless oauth
       (user-error "No subscription login providers are available in this llm-kit build"))
@@ -1353,9 +1353,10 @@ Saves only overrides; `save', `edit', and `skip' are explicit choices."
                      (completing-read "Sign-in method: " methods nil t nil nil
                                       (car methods)))))
       (magic-setup-login provider-id method)
-      (when-let ((binding (magic-setup--preferred-binding-from-provider
-                           provider (magic-setup--model-rows))))
-        (magic-setup--after-provider-configured binding)))))
+      (if-let ((binding (magic-setup--preferred-binding-from-provider
+                         provider (magic-setup--model-rows))))
+          (magic-setup--after-provider-configured binding)
+        (message "%s sign-in is ready; no inference endpoint is registered yet" provider-id)))))
 
 (defun magic-setup--wizard-api-key ()
   (magic-setup--start)
