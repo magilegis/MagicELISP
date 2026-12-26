@@ -1,7 +1,7 @@
 ;;; magic.el --- Semantic operations embedded in Emacs Lisp -*- lexical-binding: t; -*-
 ;; Copyright (C) 2026 Bijan Tavassoli
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
-;; Version: 0.3.7
+;; Version: 0.3.8
 ;; Package-Requires: ((emacs "30.1"))
 ;; Author: Bijan Tavassoli <bijan@tavasso.li>
 ;; Maintainer: Bijan Tavassoli <bijan@tavasso.li>
@@ -34,6 +34,9 @@ The value :disabled emits an explicit disable marker for llm-kit."
              (value (cdr entry))
              (cell (assoc name result)))
         (cond
+         ((or (eq value :inherit)
+              (and (listp value) (eq (cdr (assq 'inherit value)) t)))
+          nil)
          ((eq value :disabled)
           (if cell (setcdr cell '((disabled . t)))
             (push (cons name '((disabled . t))) result)))

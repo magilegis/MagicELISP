@@ -69,7 +69,7 @@ Lisp function replaced it with the command name. One undo restored the guide.
 ## Try it
 
 Use **Emacs 30.1 or later**. Install the release package
-[`magic-0.3.7.tar`](https://github.com/magilegis/MagicELISP/releases/download/v0.3.7/magic-0.3.7.tar)
+[`magic-0.3.8.tar`](https://github.com/magilegis/MagicELISP/releases/download/v0.3.8/magic-0.3.8.tar)
 with `M-x package-install-file` (the Emacs package is named `magic`), or
 download or clone this repository.  Setup commands are autoloaded after
 package installation. For the semantic-editing example, evaluate
@@ -104,18 +104,43 @@ try it in the prompt REPL.
 
 ### Connect a model
 
-Follow the [llm-kit 0.3.0 installation instructions](https://github.com/magilegis/llm-kit/releases/tag/v0.3.0)
-with Python 3.12 or later. Configure your [provider](https://github.com/magilegis/llm-kit/blob/v0.3.0/CONFIG.md)
+Follow the [llm-kit 0.3.1 installation instructions](https://github.com/magilegis/llm-kit/releases/tag/v0.3.1)
+with Python 3.12 or later. Configure your [provider](https://github.com/magilegis/llm-kit/blob/v0.3.1/CONFIG.md)
 and start Emacs from the shell with that virtual environment active.
 In Emacs, use `M-: (executable-find "llmkit") RET` to check which executable
 Emacs will run. If it returns `nil`, check your Emacs `exec-path`.
 
-Run `M-x magic-setup`. It starts the local `llmkit stdio` helper as a private
-Emacs child process, lists the configured models and lets you map tier names
-to ordered `model:endpoint` candidates. No listening port or separately
-managed llm-kit server is required. After the first setup, `M-x
-magic-connect` reloads the saved configuration; `M-x magic-check-configuration`
-diagnoses mappings and the helper without making an inference call.
+Run `M-x magic-setup`. On a fresh configuration it offers a guided first-run
+choice: an existing provider, a local llama.cpp/Ollama/LM Studio endpoint, a
+supported subscription sign-in (OpenAI Codex or xAI Grok), an API-key provider
+(DeepSeek, Gemini, OpenRouter, Z.ai/GLM and others), a custom endpoint, or
+inspection without inference. Opening setup is passive: it does not infer,
+start login, refresh tokens, consume credits, or modify another application's
+credential store.
+
+The local `llmkit stdio` helper runs as a private Emacs child process; no
+listening port or separately managed llm-kit server is required. Credentials
+and login flows belong to llm-kit (environment variables or its private
+`~/.llmkit/credentials.json`). The MagicELISP configuration stores only tier
+overrides.
+
+Model browsing uses ordinary Emacs completion (including Vertico and Consult)
+and distinguishes catalogued models from usable, verified, authentication
+required, quota exhausted, unavailable and failed models. The tier editor
+presents `generation`, `decision`, `summarize` (inheritance/alias), `local`
+(private/local) and `expensive` (disabled fallback) slots while allowing
+arbitrary tier names, ordered candidates, aliases, fall-through inheritance and
+explicit disable overrides. Local model ids such as `qwen:32b:local` are stored
+as structured endpoint/model bindings, so colons are never split ambiguously.
+
+After the first setup, `M-x magic-connect` reloads saved configuration;
+`M-x magic-list-models` and `M-x magic-browse-models` inspect availability;
+`M-x magic-configure-tiers` edits overrides; `M-x magic-check-configuration`
+diagnoses mappings without inference. In the setup buffer, `r` prepares a real
+`magic-ask` Atom, shows the prepared request, and after confirmation sends it
+once and shows the response and receipt. `o` shows account/credential slots,
+`Q` shows usage/quota windows, and `x` logs out of llm-kit-owned credentials
+while preserving external CLI/app stores.
 
 Repeat the search. In the preview, press `C-c C-c` and confirm. Back in the
 source buffer, run `M-x magic-semantic-jump` to visit a match. Consult adds

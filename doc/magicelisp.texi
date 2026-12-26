@@ -25,7 +25,7 @@ For a complete command see @ref{Log Program}.  For a checked edit see
 @ref{Occurrence Program}.  Use @ref{Catalog} to look up an operation
 by family, or @ref{Helpers} for the supporting Lisp functions.
 
-This edition covers MagicELISP 0.3.7.
+This edition covers MagicELISP 0.3.8.
 Project home: @uref{https://github.com/magilegis/MagicELISP}.
 Examples use standard Emacs bindings. In Doom, use @kbd{C-h k} in
 the relevant buffer and Evil state to check the effective binding.
@@ -202,31 +202,52 @@ its inputs. No conversation is implicit.
 @cindex privacy
 @cindex tiers
 MagicELISP reaches models through @code{llm-kit}, installed separately.
-Configure the provider credentials in llm-kit's environment---for example
-@code{DEEPSEEK_API_KEY} or another configured provider, or a local inference
-endpoint such as llama.cpp or Ollama. Then run @kbd{M-x magic-setup}.
+Run @kbd{M-x magic-setup}. On a fresh configuration it offers a guided choice:
+an existing configured provider; a local llama.cpp, Ollama or LM Studio
+endpoint; a supported subscription sign-in (OpenAI Codex or xAI Grok); an
+API-key provider such as DeepSeek, Gemini, OpenRouter or Z.ai/GLM; a custom
+OpenAI/Anthropic-compatible endpoint; or inspection without inference.
+Opening setup is passive: it does not infer, start login, refresh credentials,
+consume credits, or modify another application's credential store.
 
 @code{magic-setup} starts the local @code{llmkit stdio} helper as a private
-Emacs child process, lists configured models, lets you map arbitrary tier
-names to ordered @code{model:endpoint} candidates, writes
-@code{~/.config/magicelisp/config.json}, and sets @code{magic-provider}.
-No listening port or separately started server is required. Provider
-credentials stay in llm-kit's environment, not in MagicELISP configuration.
+Emacs child process. No listening port or separately started server is
+required. Provider credentials and OAuth flows live in llm-kit (environment
+variables or its private @code{~/.llmkit/credentials.json}); MagicELISP writes
+only tier overrides to @code{~/.config/magicelisp/config.json} and sets
+@code{magic-provider}. External Codex CLI and Oh My Pi credential stores are
+inspected read-only; logout through setup removes only llm-kit-owned
+credentials.
+
+Model browsing and candidate selection use ordinary Emacs completion, including
+Vertico and Consult. Each model reports catalogue membership separately from
+@code{verified}, @code{usable}, @code{authentication_required},
+@code{quota_exhausted}, @code{unavailable} or @code{error} availability.
+Tier editing presents standard slots for @code{generation}, @code{decision},
+@code{summarize} (inheritance or alias), @code{local} (private/local models)
+and @code{expensive} (disabled fallback), while preserving arbitrary tier names,
+ordered candidates and complete user control. Bindings are stored as structured
+endpoint/model pairs, so model ids containing colons such as
+@code{qwen:32b:local} are never split ambiguously.
 
 If llm-kit is installed in a particular Python environment, set
 @code{magic-setup-llmkit-command} or @code{MAGIC_LLMKIT_COMMAND} to the command
 that starts @code{llmkit stdio}. Use @kbd{M-x magic-connect} to reconnect saved
-configuration, @kbd{M-x magic-list-models} to inspect configured models,
-@kbd{M-x magic-configure-tiers} to edit mappings, @kbd{M-x
-magic-describe-environment} to inspect effective settings, and @kbd{M-x
-magic-check-configuration} to diagnose missing helpers or mappings without
-performing inference.
+configuration, @kbd{M-x magic-list-models} or @kbd{M-x magic-browse-models} to
+inspect models, @kbd{M-x magic-configure-tiers} to edit overrides,
+@kbd{M-x magic-describe-environment} to inspect effective settings, and
+@kbd{M-x magic-check-configuration} to diagnose missing helpers, mappings or
+unavailable credentials without performing inference. In the setup buffer,
+@kbd{r} prepares a real @code{magic-ask} Atom, shows the prepared request, and
+after confirmation sends it once and shows the response and receipt; @kbd{o}
+shows account slots, @kbd{Q} shows usage and quota windows, and @kbd{x} logs out
+of a provider while preserving external stores.
 
 A tier is a programmer-authored name. Mappings belong to the environment and
-may be concrete candidate lists, aliases to another tier, or explicitly
-disabled. Users, projects, packages and maintainers may supply different
-mappings; @code{magic-env-extend} composes mappings by tier name so overriding
-one tier preserves the others.
+may be concrete candidate lists, aliases to another tier, fall-through chains,
+or explicitly disabled entries. Users, projects, packages and maintainers may
+supply different mappings; @code{magic-env-extend} composes mappings by tier
+name so overriding one tier preserves the others.
 
 Executing an Atom requires a configured inference provider. With no provider,
 or with an unavailable provider, execution fails explicitly; MagicELISP does

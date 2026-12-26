@@ -26,7 +26,7 @@ checked edit see *Note Occurrence Program::.  Use *Note Catalog:: to
 look up an operation by family, or *Note Helpers:: for the supporting
 Lisp functions.
 
-This edition covers MagicELISP 0.3.7.  Project home:
+This edition covers MagicELISP 0.3.8.  Project home:
 `https://github.com/magilegis/MagicELISP'.  Examples use standard
 Emacs bindings. In Doom, use `C-h k' in the relevant buffer and Evil
 state to check the effective binding.  Keep an existing provider
@@ -200,33 +200,56 @@ File: magicelisp.info, Node: Connecting
 
 Connecting a provider
 ===================== MagicELISP reaches models through `llm-kit',
-installed separately.  Configure the provider credentials in llm-kit's
-environment--for example `DEEPSEEK_API_KEY' or another configured
-provider, or a local inference endpoint such as llama.cpp or
-Ollama. Then run `M-x magic-setup'.
+installed separately.  Run `M-x magic-setup'. On a fresh configuration
+it offers a guided choice: an existing configured provider; a local
+llama.cpp, Ollama or LM Studio endpoint; a supported subscription
+sign-in (OpenAI Codex or xAI Grok); an API-key provider such as
+DeepSeek, Gemini, OpenRouter or Z.ai/GLM; a custom
+OpenAI/Anthropic-compatible endpoint; or inspection without inference.
+Opening setup is passive: it does not infer, start login, refresh
+credentials, consume credits, or modify another application's
+credential store.
 
 `magic-setup' starts the local `llmkit stdio' helper as a private
-Emacs child process, lists configured models, lets you map arbitrary
-tier names to ordered `model:endpoint' candidates, writes
-`~/.config/magicelisp/config.json', and sets `magic-provider'.  No
-listening port or separately started server is required. Provider
-credentials stay in llm-kit's environment, not in MagicELISP
-configuration.
+Emacs child process. No listening port or separately started server is
+required. Provider credentials and OAuth flows live in llm-kit
+(environment variables or its private `~/.llmkit/credentials.json');
+MagicELISP writes only tier overrides to
+`~/.config/magicelisp/config.json' and sets `magic-provider'. External
+Codex CLI and Oh My Pi credential stores are inspected read-only;
+logout through setup removes only llm-kit-owned credentials.
+
+Model browsing and candidate selection use ordinary Emacs completion, including
+Vertico and Consult. Each model reports catalogue membership separately from
+`verified', `usable', `authentication_required',
+`quota_exhausted', `unavailable' or `error' availability.
+Tier editing presents standard slots for `generation', `decision',
+`summarize' (inheritance or alias), `local' (private/local models)
+and `expensive' (disabled fallback), while preserving arbitrary tier names,
+ordered candidates and complete user control. Bindings are stored as structured
+endpoint/model pairs, so model ids containing colons such as
+`qwen:32b:local' are never split ambiguously.
 
 If llm-kit is installed in a particular Python environment, set
 `magic-setup-llmkit-command' or `MAGIC_LLMKIT_COMMAND' to the command
 that starts `llmkit stdio'. Use `M-x magic-connect' to reconnect saved
-configuration, `M-x magic-list-models' to inspect configured models,
-`M-x magic-configure-tiers' to edit mappings, `M-x
+configuration, `M-x magic-list-models' or `M-x magic-browse-models' to
+inspect models, `M-x magic-configure-tiers' to edit overrides, `M-x
 magic-describe-environment' to inspect effective settings, and `M-x
-magic-check-configuration' to diagnose missing helpers or mappings
-without performing inference.
+magic-check-configuration' to diagnose missing helpers, mappings or
+unavailable credentials without performing inference. In the setup
+buffer, `r' prepares a real `magic-ask' Atom, shows the prepared
+request, and after confirmation sends it once and shows the response
+and receipt; `o' shows account slots, `Q' shows usage and quota
+windows, and `x' logs out of a provider while preserving external
+stores.
 
 A tier is a programmer-authored name. Mappings belong to the
 environment and may be concrete candidate lists, aliases to another
-tier, or explicitly disabled. Users, projects, packages and
-maintainers may supply different mappings; `magic-env-extend' composes
-mappings by tier name so overriding one tier preserves the others.
+tier, fall-through chains, or explicitly disabled entries. Users,
+projects, packages and maintainers may supply different mappings;
+`magic-env-extend' composes mappings by tier name so overriding one
+tier preserves the others.
 
 Executing an Atom requires a configured inference provider. With no
 provider, or with an unavailable provider, execution fails explicitly;
@@ -7266,7 +7289,8 @@ Concept Index
 * variants:                     Variants.               (line   5)
 * work family:                  Work Library.           (line   5)
 * worksheet:                    Worksheet.              (line   5)
-
+
+
 Tag table:
 Node: Top286
 Node: Getting Started2359
@@ -7274,131 +7298,131 @@ Node: Starting Emacs3723
 Node: A First Call5195
 Node: A First Molecule6525
 Node: Connecting7877
-Node: Sample Files10125
-Node: Language10483
-Node: Atom Declarations11634
-Node: Templates14003
-Node: Template Locations15610
-Node: Projection17132
-Node: Data Conversion19578
-Node: Environment21339
-Node: Variants22503
-Node: Authoring23918
-Node: Worksheet24466
-Node: Log Program26611
-Node: Prompt Loop30162
-Node: Objects31758
-Node: Capture32363
-Node: Lifetimes33921
-Node: Text Projections35254
-Node: Offsets36602
-Node: Decisions37402
-Node: Picking an Operation38379
-Node: Grouped Logs39698
-Node: Question Groups41735
-Node: Native Questions43466
-Node: Ordinal Scores46186
-Node: Routing Actions47661
-Node: Semantic Editing48762
-Node: Captures49569
-Node: Occurrence Program50625
-Node: Edit Plans53282
-Node: Text Objects54526
-Node: Correspondence56299
-Node: Library Programs57316
-Node: Reading and Revision58395
-Node: Relations60811
-Node: Routing Evidence62976
-Node: Claims64915
-Node: Patterns67086
-Node: Filing68286
-Node: Demonstrations70928
-Node: Code and Work72375
-Node: Bounded Tools74231
-Node: Working Collections75841
-Node: Sequence Boundaries76826
-Node: Partial Relations79713
-Node: Contributions82638
-Node: Measuring Differences85262
-Node: Returning Functions87569
-Node: Running Programs89852
-Node: Prepared Calls90794
-Node: Call Accounting93021
-Node: Failures95083
-Node: Resuming96691
-Node: Editor Actions99146
-Node: Magic Mode100472
-Node: Troubleshooting101150
-Node: Catalog102907
-Node: General Library108053
-Node: Agenda Library112198
-Node: Algebra Library112901
-Node: Collections Library115013
-Node: Conventions Library116227
-Node: Demonstration Library117650
-Node: Destinations Library119714
-Node: Development Library121303
-Node: Discovery Library127219
-Node: Distinctions Library129581
-Node: Editor Library131448
-Node: Editorial Library132818
-Node: Emacs Library134332
-Node: Evidence Library136800
-Node: Exploration Library145402
-Node: Investigation Library147865
-Node: Learning Library149252
-Node: Macros Library149732
-Node: Passages Library150758
-Node: Patterns Library151598
-Node: Procedures Library152660
-Node: Reading Library154029
-Node: Research Library154904
-Node: Revision Library161049
-Node: Routing Library161927
-Node: Semantic Library162876
-Node: Source Library166367
-Node: Structure Library167191
-Node: Tools Library171769
-Node: Work Library173087
-Node: Control Library177863
-Node: Derivation Library178410
-Node: Editor-actions Library179327
-Node: Induction Library182592
-Node: Intervention Library182984
-Node: Omissions Library183774
-Node: Strategy Library184822
-Node: Helpers185816
-Node: Decision Functions188202
-Node: Collection Functions191191
-Node: Library Functions197830
-Node: Scoring Functions199681
-Node: Source Objects201578
-Node: Source Acquisition204174
-Node: Span Functions205638
-Node: Semantic Functions207430
-Node: Layer Functions211656
-Node: Edit Functions213180
-Node: Occur Functions214964
-Node: Reading Functions216099
-Node: Route Functions217586
-Node: Pattern Functions221170
-Node: Rule Functions222620
-Node: Convention Functions225011
-Node: Structure Functions226414
-Node: Filing Functions228430
-Node: Editor Functions230288
-Node: Fragment Functions232396
-Node: Evidence Functions233657
-Node: Discovery Functions234934
-Node: Research Functions235983
-Node: Work Functions236998
-Node: Tool Functions237561
-Node: Algebra Functions238045
-Node: Distinctions Functions242808
-Node: Exploration Functions243971
-Node: Value Functions246836
-Node: Function Index247583
-Node: Variable Index284538
-Node: Concept Index285431
+Node: Sample Files11554
+Node: Language11912
+Node: Atom Declarations13063
+Node: Templates15432
+Node: Template Locations17039
+Node: Projection18561
+Node: Data Conversion21007
+Node: Environment22768
+Node: Variants23932
+Node: Authoring25347
+Node: Worksheet25895
+Node: Log Program28040
+Node: Prompt Loop31591
+Node: Objects33187
+Node: Capture33792
+Node: Lifetimes35350
+Node: Text Projections36683
+Node: Offsets38031
+Node: Decisions38831
+Node: Picking an Operation39808
+Node: Grouped Logs41127
+Node: Question Groups43164
+Node: Native Questions44895
+Node: Ordinal Scores47615
+Node: Routing Actions49090
+Node: Semantic Editing50191
+Node: Captures50998
+Node: Occurrence Program52054
+Node: Edit Plans54711
+Node: Text Objects55955
+Node: Correspondence57728
+Node: Library Programs58745
+Node: Reading and Revision59824
+Node: Relations62240
+Node: Routing Evidence64405
+Node: Claims66344
+Node: Patterns68515
+Node: Filing69715
+Node: Demonstrations72357
+Node: Code and Work73804
+Node: Bounded Tools75660
+Node: Working Collections77270
+Node: Sequence Boundaries78255
+Node: Partial Relations81142
+Node: Contributions84067
+Node: Measuring Differences86691
+Node: Returning Functions88998
+Node: Running Programs91281
+Node: Prepared Calls92223
+Node: Call Accounting94450
+Node: Failures96512
+Node: Resuming98120
+Node: Editor Actions100575
+Node: Magic Mode101901
+Node: Troubleshooting102579
+Node: Catalog104336
+Node: General Library109482
+Node: Agenda Library113627
+Node: Algebra Library114330
+Node: Collections Library116442
+Node: Conventions Library117656
+Node: Demonstration Library119079
+Node: Destinations Library121143
+Node: Development Library122732
+Node: Discovery Library128648
+Node: Distinctions Library131010
+Node: Editor Library132877
+Node: Editorial Library134247
+Node: Emacs Library135761
+Node: Evidence Library138229
+Node: Exploration Library146831
+Node: Investigation Library149294
+Node: Learning Library150681
+Node: Macros Library151161
+Node: Passages Library152187
+Node: Patterns Library153027
+Node: Procedures Library154089
+Node: Reading Library155458
+Node: Research Library156333
+Node: Revision Library162478
+Node: Routing Library163356
+Node: Semantic Library164305
+Node: Source Library167796
+Node: Structure Library168620
+Node: Tools Library173198
+Node: Work Library174516
+Node: Control Library179292
+Node: Derivation Library179839
+Node: Editor-actions Library180756
+Node: Induction Library184021
+Node: Intervention Library184413
+Node: Omissions Library185203
+Node: Strategy Library186251
+Node: Helpers187245
+Node: Decision Functions189631
+Node: Collection Functions192620
+Node: Library Functions199259
+Node: Scoring Functions201110
+Node: Source Objects203007
+Node: Source Acquisition205603
+Node: Span Functions207067
+Node: Semantic Functions208859
+Node: Layer Functions213085
+Node: Edit Functions214609
+Node: Occur Functions216393
+Node: Reading Functions217528
+Node: Route Functions219015
+Node: Pattern Functions222599
+Node: Rule Functions224049
+Node: Convention Functions226440
+Node: Structure Functions227843
+Node: Filing Functions229859
+Node: Editor Functions231717
+Node: Fragment Functions233825
+Node: Evidence Functions235086
+Node: Discovery Functions236363
+Node: Research Functions237412
+Node: Work Functions238427
+Node: Tool Functions238990
+Node: Algebra Functions239474
+Node: Distinctions Functions244237
+Node: Exploration Functions245400
+Node: Value Functions248265
+Node: Function Index249012
+Node: Variable Index285967
+Node: Concept Index286860
 
 End tag table
