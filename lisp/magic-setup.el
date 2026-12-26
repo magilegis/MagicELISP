@@ -16,10 +16,10 @@
 (require 'magic)
 (require 'subr-x)
 
-(declare-function magic-library-call "magic-library" (name context))
 (declare-function magic-library-catalog "magic-library" ())
 (declare-function magic-library-prepare "magic-library" (name context))
 (declare-function magic-library-root "magic-library" ())
+(declare-function magic-studio-invoke-prepared "magic-studio-prepared" (item))
 (declare-function magic-studio-prepared-digest "magic-studio-prepared" (item))
 (declare-function magic-studio-prepared-json "magic-studio-prepared" (item))
 
@@ -1158,22 +1158,47 @@ instructions and polls/submits.  It never prints credential values."
   (magic-setup--guided-tiers preferred-binding)
   (magic-setup--buffer))
 
+(defun magic-setup--row-usable-p (row)
+  "Return non-nil when model ROW is usable or verified."
+  (and row
+       (member (magic-setup--model-availability row)
+               '("usable" "verified"))
+       t))
+
+(defun magic-setup--binding-equal-p (left right)
+  (and (magic-setup--binding-fields left)
+       (magic-setup--binding-fields right)
+       (equal (magic-setup--make-binding
+               (car (magic-setup--binding-fields left))
+               (cdr (magic-setup--binding-fields left)))
+              (magic-setup--make-binding
+               (car (magic-setup--binding-fields right))
+               (cdr (magic-setup--binding-fields right))))))
+
 (defun magic-setup--guided-tiers (&optional preferred-binding)
-  "Offer standard tier suggestions while preserving user control.
-Saves only overrides; `save', `edit', and `skip' are explicit choices."
+  "Offer individually selectable tier suggestions without overwriting decisions.
+Existing mappings are preserved unless the user explicitly accepts a specific
+proposal.  Only usable or verified models are suggested; unavailable models
+never cause a tier to be disabled or replaced."
   (magic-setup--start)
   (magic-setup--load-config)
   (let* ((models (ignore-errors (magic-setup--model-rows)))
          (providers (ignore-errors (magic-setup--providers)))
-         (preferred (or preferred-binding
-                        (let ((row (cl-find-if
-                                    (lambda (r)
-                                      (member (magic-setup--model-availability r)
-                                              '("usable" "verified")))
-                                    models)))
-                          (and row (magic-setup--make-binding
-                                    (plist-get row :id)
-                                    (plist-get row :endpoint_id))))))
+         (preferred-row
+          (when preferred-binding
+            (cl-find-if
+             (lambda (row)
+               (and (magic-setup--row-usable-p row)
+                    (magic-setup--binding-equal-p
+                     preferred-binding
+                     (magic-setup--make-binding
+                      (plist-get row :id)
+                      (plist-get row :endpoint_id)))))
+             models)))
+         (preferred (and preferred-row
+                         (magic-setup--make-binding
+                          (plist-get preferred-row :id)
+                          (plist-get preferred-row :endpoint_id))))
          (decision-predicate
           (lambda (row)
             (or (string-match-p "decision" (format "%s" (plist-get row :endpoint_id)))
@@ -1182,13 +1207,9 @@ Saves only overrides; `save', `edit', and `skip' are explicit choices."
                   (and (sequencep caps)
                        (cl-some (lambda (cap) (equal cap "decisions"))
                                 (append caps nil)))))))
-         (decision-rows (cl-remove-if-not decision-predicate models))
          (decision-row
-          (or (cl-find-if
-               (lambda (row)
-                 (member (magic-setup--model-availability row) '("usable" "verified")))
-               decision-rows)
-              (car decision-rows)))
+          (cl-find-if #'magic-setup--row-usable-p
+                      (cl-remove-if-not decision-predicate models)))
          (local-provider-ids
           (cl-loop for p in providers
                    when (equal (plist-get p :kind) "local")
@@ -1199,66 +1220,69 @@ Saves only overrides; `save', `edit', and `skip' are explicit choices."
             (let ((endpoint (format "%s" (plist-get row :endpoint_id))))
               (or (member endpoint local-provider-ids)
                   (string-prefix-p "local" endpoint)))))
-         (local-rows (cl-remove-if-not local-predicate models))
          (local-row
-          (or (cl-find-if
-               (lambda (row)
-                 (member (magic-setup--model-availability row) '("usable" "verified")))
-               local-rows)
-              (car local-rows)))
-         (suggestions (make-hash-table :test 'equal)))
-    (when preferred
-      (puthash "generation" `((candidates . ,(vector preferred))) suggestions))
-    (puthash "decision"
-             (if decision-row
-                 `((candidates . ,(vector (magic-setup--make-binding
-                                           (plist-get decision-row :id)
-                                           (plist-get decision-row :endpoint_id)))))
-               '((disabled . t)))
-             suggestions)
-    (if preferred
-        (puthash "summarize" '((alias . "generation")) suggestions)
-      (puthash "summarize" '((disabled . t)) suggestions))
-    (puthash "local"
-             (if local-row
-                 `((candidates . ,(vector (magic-setup--make-binding
-                                           (plist-get local-row :id)
-                                           (plist-get local-row :endpoint_id)))))
-               '((disabled . t)))
-             suggestions)
-    (puthash "expensive" '((disabled . t)) suggestions)
-    (let ((buf (get-buffer-create "*Magic tier suggestions*")))
-      (with-current-buffer buf
-        (let ((inhibit-read-only t))
-          (erase-buffer)
-          (insert "Suggested tier overrides\n\n")
-          (dolist (slot magic-setup--standard-tiers)
-            (insert (format "  %-22s %-32s %s\n"
-                            (car slot)
-                            (magic-setup--render-mapping
-                             (gethash (car slot) suggestions))
-                            (nth 2 slot)))))
-        (special-mode))
-      (display-buffer buf))
-    (let ((choice (completing-read
-                   "Save suggested tier overrides? (save/edit/skip) "
-                   '("save" "edit" "skip") nil t nil nil "save")))
-      (pcase choice
-        ("save"
-         (let ((overrides (magic-setup--override-table)))
-           (maphash (lambda (name value)
-                      (puthash name value overrides))
-                    suggestions)
-           (magic-setup--save-config overrides)
-           (message "Saved suggested tier overrides to %s"
-                    magic-setup-config-file)))
-        ("edit"
-         (let ((overrides (magic-setup--override-table)))
-           (maphash (lambda (name value)
-                      (puthash name value overrides))
-                    suggestions)
-           (magic-setup--config-save-edit overrides)))
-        (_ (message "Tier mappings unchanged"))))))
+          (cl-find-if #'magic-setup--row-usable-p
+                      (cl-remove-if-not local-predicate models)))
+         (overrides (magic-setup--override-table))
+         (proposals nil))
+    (cl-labels
+        ((proposal-value (slot value)
+           (let* ((current (magic-setup--effective-value slot overrides))
+                  (current-rendered
+                   (magic-setup--render-mapping
+                    (magic-setup--normalize-tier-value current nil t)))
+                  (proposed-rendered
+                   (magic-setup--render-mapping
+                    (magic-setup--normalize-tier-value value nil t))))
+             (unless (equal current-rendered proposed-rendered)
+               (push (list slot current-rendered proposed-rendered value)
+                     proposals)))))
+      (when preferred
+        (proposal-value "generation" `((candidates . ,(vector preferred)))))
+      (when decision-row
+        (proposal-value
+         "decision"
+         `((candidates . ,(vector (magic-setup--make-binding
+                                   (plist-get decision-row :id)
+                                   (plist-get decision-row :endpoint_id)))))))
+      (when preferred
+        (proposal-value "summarize" '((alias . "generation"))))
+      (when local-row
+        (proposal-value
+         "local"
+         `((candidates . ,(vector (magic-setup--make-binding
+                                   (plist-get local-row :id)
+                                   (plist-get local-row :endpoint_id))))))))
+    (setq proposals (nreverse proposals))
+    (if (null proposals)
+        (message "No tier changes suggested; existing mappings preserved")
+      (let ((buf (get-buffer-create "*Magic tier suggestions*")))
+        (with-current-buffer buf
+          (let ((inhibit-read-only t))
+            (erase-buffer)
+            (insert "Suggested tier changes (existing mappings preserved by default)\n\n")
+            (dolist (proposal proposals)
+              (insert (format "  %-14s %-32s -> %s\n"
+                              (nth 0 proposal)
+                              (nth 1 proposal)
+                              (nth 2 proposal))))
+            (insert "\nEach change is offered separately; declining leaves the current mapping intact.\n"))
+          (special-mode))
+        (display-buffer buf))
+      (let ((accepted 0))
+        (dolist (proposal proposals)
+          (when (y-or-n-p
+                 (format "Change tier %s from %s to %s? "
+                         (nth 0 proposal) (nth 1 proposal) (nth 2 proposal)))
+            (puthash (nth 0 proposal) (copy-tree (nth 3 proposal)) overrides)
+            (setq accepted (1+ accepted))))
+        (if (> accepted 0)
+            (progn
+              (magic-setup--save-config overrides)
+              (message "Saved %d accepted tier change%s to %s"
+                       accepted (if (= accepted 1) "" "s")
+                       magic-setup-config-file))
+          (message "No tier changes accepted; existing mappings preserved"))))))
 
 (defun magic-setup--config-save-edit (overrides)
   "Open tier editing pre-populated with OVERRIDES and save on exit."
@@ -1288,7 +1312,8 @@ Saves only overrides; `save', `edit', and `skip' are explicit choices."
          (usable (cl-remove-if-not
                   (lambda (provider)
                     (or (magic-setup--bool (plist-get provider :available))
-                        (plist-get (plist-get provider :auth) :configured)))
+                        (magic-setup--bool
+                         (plist-get (plist-get provider :auth) :configured))))
                   providers)))
     (if (null usable)
         (progn
@@ -1566,13 +1591,13 @@ API-key provider, a custom endpoint, or passive inspection without inference."
     (list :context context :prepared prepared)))
 
 (defun magic-setup--run-prepared-test-atom (prepared-data)
-  (let* ((context (plist-get prepared-data :context))
+  (let* ((prepared (plist-get prepared-data :prepared))
          (magic-trace-capture nil)
          (result nil)
          (failure nil))
-    (require 'magic-library)
+    (require 'magic-studio-prepared)
     (condition-case err
-        (setq result (magic-library-call 'magic-ask context))
+        (setq result (magic-studio-invoke-prepared prepared))
       (error (setq failure err)))
     (let ((record (and (listp magic-trace-capture) (car magic-trace-capture))))
       (magic-setup--append-test-result result record failure)

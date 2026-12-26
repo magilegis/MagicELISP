@@ -234,9 +234,11 @@ Vertico and Consult. Each model reports catalogue membership separately from
 Tier editing presents standard slots for @code{generation}, @code{decision},
 @code{summarize} (inheritance or alias), @code{local} (private/local models)
 and @code{expensive} (disabled fallback), while preserving arbitrary tier names,
-ordered candidates and complete user control. Bindings are stored as structured
-endpoint/model pairs, so model ids containing colons such as
-@code{qwen:32b:local} are never split ambiguously.
+ordered candidates and complete user control. Guided suggestions after
+onboarding list each proposed change separately and preserve existing mappings
+unless you explicitly accept that change; unauthenticated models are never
+suggested. Bindings are stored as structured endpoint/model pairs, so model ids
+containing colons such as @code{qwen:32b:local} are never split ambiguously.
 
 If llm-kit is installed in a particular Python environment, set
 @code{magic-setup-llmkit-command} or @code{MAGIC_LLMKIT_COMMAND} to the command
@@ -247,7 +249,8 @@ inspect models, @kbd{M-x magic-configure-tiers} to edit overrides,
 @kbd{M-x magic-check-configuration} to diagnose missing helpers, mappings or
 unavailable credentials without performing inference. In the setup buffer,
 @kbd{r} prepares a real @code{magic-ask} Atom, shows the prepared request, and
-after confirmation sends it once and shows the response and receipt; @kbd{o}
+after confirmation executes that exact frozen prepared request and shows the
+response and receipt; @kbd{o}
 shows account slots, @kbd{Q} shows usage and quota windows, and @kbd{x} logs out
 of a provider while preserving external stores.
 
