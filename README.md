@@ -68,11 +68,12 @@ Lisp function replaced it with the command name. One undo restored the guide.
 
 ## Try it
 
-Use **Emacs 30.1 or later**. Install the release package `magic-0.3.7.tar`
+Use **Emacs 30.1 or later**. Install the release package
+[`magic-0.3.7.tar`](https://github.com/magilegis/MagicELISP/releases/download/v0.3.7/magic-0.3.7.tar)
 with `M-x package-install-file` (the Emacs package is named `magic`), or
 download or clone this repository.  Setup commands are autoloaded after
-package installation. For the semantic-editing example below, load
-`magic-semantic-edit` once in that Emacs session.
+package installation. For the semantic-editing example, evaluate
+`(require 'magic-semantic-edit)` once in that Emacs session.
 
 For a checkout, start a clean session from its root with the interactive
 tools loaded:
@@ -90,7 +91,7 @@ Keep the checkout’s `lisp/` and `library/` directories together.
 (require 'magic-semantic-edit)
 ```
 
-### First run, offline
+### Preview a request without sending it
 
 1. Copy the two sentences about `C-c C-c` above into an empty text buffer.
 2. Run `M-x magic-semantic-select`. Enter `C-c C-c` as the literal text and
@@ -103,9 +104,13 @@ try it in the prompt REPL.
 
 ### Connect a model
 
-[llm-kit](https://github.com/magilegis/llm-kit) handles model and endpoint
-configuration. Configure your provider in llm-kit's environment, then run
-`M-x magic-setup`. It starts the local `llmkit stdio` helper as a private
+Follow the [llm-kit 0.3.0 installation instructions](https://github.com/magilegis/llm-kit/releases/tag/v0.3.0)
+with Python 3.12 or later. Configure your [provider](https://github.com/magilegis/llm-kit/blob/v0.3.0/CONFIG.md)
+and start Emacs from the shell with that virtual environment active.
+In Emacs, use `M-: (executable-find "llmkit") RET` to check which executable
+Emacs will run. If it returns `nil`, check your Emacs `exec-path`.
+
+Run `M-x magic-setup`. It starts the local `llmkit stdio` helper as a private
 Emacs child process, lists the configured models and lets you map tier names
 to ordered `model:endpoint` candidates. No listening port or separately
 managed llm-kit server is required. After the first setup, `M-x
