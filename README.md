@@ -68,12 +68,47 @@ Lisp function replaced it with the command name. One undo restored the guide.
 
 ## Try it
 
-Use **Emacs 30.1 or later**. Install the release package
+With **Emacs 30.1+ and Git**, press `M-:`, paste this form and press
+`RET` to install from the current development branch.
+
+```elisp
+(package-vc-install
+ '(magic :url "https://github.com/magilegis/MagicELISP" :lisp-dir "lisp"))
+```
+
+Run **`M-x magic-try`**. Two sentences contain the word *send*.
+
+> I can send the patch if you need it.
+>
+> I will send the patch by Friday.
+
+Which one makes a commitment? The example runs this Lisp on a fresh buffer.
+
+```elisp
+(magic-semantic-select "send" "Select a commitment, not an offer.")
+```
+
+Emacs finds both occurrences and opens the actual request for inspection.
+**Nothing has been sent.** Press `q` to return to the sample. Change a sentence
+and run `M-x magic-semantic-select` with a different criterion. To get a
+model's judgment, [connect a model](#connect-a-model), run `M-x magic-try`
+again and confirm with `C-c C-c`.
+
+<details>
+<summary>Install with use-package, a release archive or a checkout</summary>
+
+For your init file, use the built-in `use-package` with the latest Git revision.
+
+```elisp
+(use-package magic
+  :vc (:url "https://github.com/magilegis/MagicELISP" :lisp-dir "lisp" :rev :newest)
+  :defer t)
+```
+
+For the packaged release, install
 [`magic-0.3.10.tar`](https://github.com/magilegis/MagicELISP/releases/download/v0.3.10/magic-0.3.10.tar)
-with `M-x package-install-file` (the Emacs package is named `magic`), or
-download or clone this repository.  Setup commands are autoloaded after
-package installation. For the semantic-editing example, evaluate
-`(require 'magic-semantic-edit)` once in that Emacs session.
+with `M-x package-install-file`. This release predates `magic-try`. Evaluate
+`(require 'magic-semantic-edit)` and follow the manual example below.
 
 For a checkout, start a clean session from its root with the interactive
 tools loaded:
@@ -91,7 +126,9 @@ Keep the checkout’s `lisp/` and `library/` directories together.
 (require 'magic-semantic-edit)
 ```
 
-### Preview a request without sending it
+</details>
+
+### Try the manual example above
 
 1. Copy the two sentences about `C-c C-c` above into an empty text buffer.
 2. Run `M-x magic-semantic-select`. Enter `C-c C-c` as the literal text and
@@ -110,7 +147,13 @@ and start Emacs from the shell with that virtual environment active.
 In Emacs, use `M-: (executable-find "llmkit") RET` to check which executable
 Emacs will run. If it returns `nil`, check your Emacs `exec-path`.
 
-Run `M-x magic-setup`. On a fresh configuration it offers a guided first-run
+Run `M-x magic-setup`, choose a model for `generation` and return to the
+example. The model can run locally or through a remote provider.
+
+<details>
+<summary>Provider options, configuration and diagnostics</summary>
+
+On a fresh configuration it offers a guided first-run
 choice: an existing provider, a local llama.cpp/Ollama/LM Studio endpoint, a
 supported subscription/sign-in provider (OpenAI Codex, xAI Grok, Google
 Antigravity CLI, Anthropic Claude Pro/Max, OpenRouter, Google AI Ultra, GitHub
@@ -148,6 +191,8 @@ diagnoses mappings without inference. In the setup buffer, `r` prepares a real
 once and shows the response and receipt. `o` shows account/credential slots,
 `Q` shows usage/quota windows, and `x` logs out of llm-kit-owned credentials
 while preserving external CLI/app stores.
+
+</details>
 
 Repeat the search. In the preview, press `C-c C-c` and confirm. Back in the
 source buffer, run `M-x magic-semantic-jump` to visit a match. Consult adds

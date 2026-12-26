@@ -557,8 +557,20 @@ A saved projection is used by default. Review never commits the plan."
     (setf (plist-get doc :projection) (intern (plist-get doc :projection)))
     (magic-semantic-select (plist-get doc :literal) (plist-get doc :criterion) doc)))
 
+;;;###autoload
+(defun magic-try ()
+  "Preview a semantic selection in a fresh sample buffer.
+No model is called until you explicitly submit the request."
+  (interactive)
+  (pop-to-buffer-same-window (generate-new-buffer "*Try Magic*"))
+  (text-mode)
+  (insert "I can send the patch if you need it.\n\n"
+          "I will send the patch by Friday.\n")
+  (goto-char (point-min))
+  (set-buffer-modified-p nil)
+  (magic-semantic-select "send" "Select a commitment, not an offer."))
 
-
+;;;###autoload
 (defun magic-semantic-select (literal criterion &optional program)
   "Select exactly LITERAL in the contexts described by CRITERION."
   (interactive (list (read-string "Literal text: " (thing-at-point 'symbol t) 'no-history)
