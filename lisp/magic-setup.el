@@ -27,7 +27,7 @@
   "Guided configuration for MagicELISP."
   :group 'magic)
 
-(defconst magic-setup-client-version "0.3.8"
+(defconst magic-setup-client-version "0.3.9"
   "MagicELISP version reported to llm-kit.")
 
 (defconst magic-setup-config-version 2
@@ -1103,7 +1103,7 @@ instructions and polls/submits.  It never prints credential values."
          (start (magic-setup--request
                  'auth/login/start
                  (list :provider provider :method method)
-                 30))
+                 600))
          (session-id (plist-get start :session_id))
          (result start)
          (completed nil))
@@ -1134,7 +1134,7 @@ instructions and polls/submits.  It never prints credential values."
                   (submitted (magic-setup--request
                               'auth/login/submit
                               (list :session_id session-id :input input)
-                              60)))
+                              180)))
              (unless (equal (plist-get submitted :status) "complete")
                (user-error "Login did not complete: %s"
                            (or (plist-get submitted :error)
@@ -1381,7 +1381,8 @@ Saves only overrides; `save', `edit', and `skip' are explicit choices."
                          "Credential setting / plan: " settings
                          (lambda (item)
                            (format "%s  [%s%s]"
-                                   (plist-get item :setting_id)
+                                   (or (plist-get item :label)
+                                       (plist-get item :setting_id))
                                    (or (plist-get item :state) "missing")
                                    (if-let ((envs (plist-get item :env_candidates)))
                                        (format "; env %s"

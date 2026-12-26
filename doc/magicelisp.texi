@@ -25,7 +25,7 @@ For a complete command see @ref{Log Program}.  For a checked edit see
 @ref{Occurrence Program}.  Use @ref{Catalog} to look up an operation
 by family, or @ref{Helpers} for the supporting Lisp functions.
 
-This edition covers MagicELISP 0.3.8.
+This edition covers MagicELISP 0.3.9.
 Project home: @uref{https://github.com/magilegis/MagicELISP}.
 Examples use standard Emacs bindings. In Doom, use @kbd{C-h k} in
 the relevant buffer and Evil state to check the effective binding.
@@ -204,9 +204,13 @@ its inputs. No conversation is implicit.
 MagicELISP reaches models through @code{llm-kit}, installed separately.
 Run @kbd{M-x magic-setup}. On a fresh configuration it offers a guided choice:
 an existing configured provider; a local llama.cpp, Ollama or LM Studio
-endpoint; a supported subscription sign-in (OpenAI Codex or xAI Grok); an
-API-key provider such as DeepSeek, Gemini, OpenRouter or Z.ai/GLM; a custom
-OpenAI/Anthropic-compatible endpoint; or inspection without inference.
+endpoint; a supported subscription sign-in (OpenAI Codex, xAI Grok, Google
+Antigravity CLI, Z.ai GLM Coding Plan, or Kimi Code Global/China); an API-key
+provider such as DeepSeek, Gemini, OpenRouter, Z.ai/GLM, Baidu Qianfan,
+SiliconFlow, StepFun, Xiaomi MiMo, MiniMax Token Plan, Alibaba Coding/Token
+Plans, Qwen Portal, Tencent Hunyuan, ByteDance Volcengine Ark (Doubao) or
+ZenMux; a custom OpenAI/Anthropic-compatible endpoint; or inspection without
+inference.
 Opening setup is passive: it does not infer, start login, refresh credentials,
 consume credits, or modify another application's credential store.
 

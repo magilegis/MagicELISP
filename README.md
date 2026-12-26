@@ -69,7 +69,7 @@ Lisp function replaced it with the command name. One undo restored the guide.
 ## Try it
 
 Use **Emacs 30.1 or later**. Install the release package
-[`magic-0.3.8.tar`](https://github.com/magilegis/MagicELISP/releases/download/v0.3.8/magic-0.3.8.tar)
+[`magic-0.3.9.tar`](https://github.com/magilegis/MagicELISP/releases/download/v0.3.9/magic-0.3.9.tar)
 with `M-x package-install-file` (the Emacs package is named `magic`), or
 download or clone this repository.  Setup commands are autoloaded after
 package installation. For the semantic-editing example, evaluate
@@ -104,17 +104,20 @@ try it in the prompt REPL.
 
 ### Connect a model
 
-Follow the [llm-kit 0.3.1 installation instructions](https://github.com/magilegis/llm-kit/releases/tag/v0.3.1)
-with Python 3.12 or later. Configure your [provider](https://github.com/magilegis/llm-kit/blob/v0.3.1/CONFIG.md)
+Follow the [llm-kit 0.3.2 installation instructions](https://github.com/magilegis/llm-kit/releases/tag/v0.3.2)
+with Python 3.12 or later. Configure your [provider](https://github.com/magilegis/llm-kit/blob/v0.3.2/CONFIG.md)
 and start Emacs from the shell with that virtual environment active.
 In Emacs, use `M-: (executable-find "llmkit") RET` to check which executable
 Emacs will run. If it returns `nil`, check your Emacs `exec-path`.
 
 Run `M-x magic-setup`. On a fresh configuration it offers a guided first-run
 choice: an existing provider, a local llama.cpp/Ollama/LM Studio endpoint, a
-supported subscription sign-in (OpenAI Codex or xAI Grok), an API-key provider
-(DeepSeek, Gemini, OpenRouter, Z.ai/GLM and others), a custom endpoint, or
-inspection without inference. Opening setup is passive: it does not infer,
+supported subscription sign-in (OpenAI Codex, xAI Grok, Google Antigravity
+CLI, Z.ai GLM Coding Plan, or Kimi Code Global/China), an API-key provider
+(DeepSeek, Gemini, OpenRouter, Z.ai/GLM, Baidu Qianfan, SiliconFlow, StepFun,
+Xiaomi MiMo, MiniMax Token Plan, Alibaba Coding/Token Plans, Qwen Portal,
+Tencent Hunyuan, ByteDance Volcengine Ark (Doubao), ZenMux, and others), a
+custom endpoint, or inspection without inference. Opening setup is passive: it does not infer,
 start login, refresh tokens, consume credits, or modify another application's
 credential store.
 
