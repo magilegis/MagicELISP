@@ -25,7 +25,7 @@ For a complete command see @ref{Log Program}.  For a checked edit see
 @ref{Occurrence Program}.  Use @ref{Catalog} to look up an operation
 by family, or @ref{Helpers} for the supporting Lisp functions.
 
-This edition covers MagicELISP 0.3.10.
+This edition covers MagicELISP 0.3.10.1.
 Project home: @uref{https://github.com/magilegis/MagicELISP}.
 Examples use standard Emacs bindings. In Doom, use @kbd{C-h k} in
 the relevant buffer and Evil state to check the effective binding.
@@ -85,7 +85,10 @@ change the cutoff without repeating the call.
 @node Starting Emacs
 @section Starting Emacs
 @cindex load-path
-Use GNU Emacs 30.1 or later. From the root of a MagicELISP checkout,
+Use GNU Emacs 29.1 or later. The core runtime, preparation, setup and
+@code{magic-try} work on Emacs 29.1+; Magic Studio source-position indexing
+still requires Emacs 30.1 because Emacs 29 lacks
+@code{read-positioning-symbols}. From the root of a MagicELISP checkout,
 start a clean session with this shell command.
 
 @example

@@ -1,8 +1,8 @@
 ;;; magic.el --- Semantic operations embedded in Emacs Lisp -*- lexical-binding: t; -*-
 ;; Copyright (C) 2026 Bijan Tavassoli
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
-;; Version: 0.3.10
-;; Package-Requires: ((emacs "30.1"))
+;; Version: 0.3.10.1
+;; Package-Requires: ((emacs "29.1"))
 ;; Author: Bijan Tavassoli <bijan@tavasso.li>
 ;; Maintainer: Bijan Tavassoli <bijan@tavasso.li>
 ;; Keywords: lisp, ai

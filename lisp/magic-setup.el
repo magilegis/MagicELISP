@@ -27,7 +27,7 @@
   "Guided configuration for MagicELISP."
   :group 'magic)
 
-(defconst magic-setup-client-version "0.3.10"
+(defconst magic-setup-client-version "0.3.10.1"
   "MagicELISP version reported to llm-kit.")
 
 (defconst magic-setup-config-version 2
@@ -107,12 +107,26 @@ replace this with a non-blocking or bounded wait."
        (let ((proc (jsonrpc--process magic-setup--connection)))
          (and (process-live-p proc) proc))))
 
+(defun magic-setup--make-connection (&rest args)
+  "Construct a JSON-RPC connection with event logging disabled.
+Use the option supported by the loaded jsonrpc library."
+  (condition-case err
+      (apply #'make-instance 'jsonrpc-process-connection
+             :events-buffer-config '(:size 0 :format short) args)
+    (invalid-slot-name
+     (unless (eq (nth 2 err) :events-buffer-config)
+       (signal (car err) (cdr err)))
+     (apply #'make-instance 'jsonrpc-process-connection
+            :events-buffer-scrollback-size 0 args))))
+
 (defun magic-setup--start ()
   "Start or return the local llm-kit stdio connection."
   (if (and magic-setup--connection (magic-setup--process))
       magic-setup--connection
     (let* ((command (magic-setup--command))
-           (stderr (get-buffer-create " *llmkit stderr*"))
+           ;; jsonrpc.el kills and replaces " *llmkit stderr*" during setup.
+           ;; Keep the actual helper's stderr pipe alive until shutdown.
+           (stderr (generate-new-buffer " *magic-setup llmkit stderr*"))
            (proc (make-process
                   :name "llmkit"
                   :command command
@@ -129,18 +143,19 @@ replace this with a non-blocking or bounded wait."
                                                p))
                                   (setq magic-setup--connection nil)))))))
       (setq magic-setup--connection
-            (make-instance 'jsonrpc-process-connection
-                           :name "llmkit"
-                           :process proc
-                           :request-dispatcher #'ignore
-                           :notification-dispatcher #'ignore
-                           :events-buffer-config '(:size 0 :format short)
-                           :on-shutdown
-                           (lambda (connection)
-                             (when (eq connection magic-setup--connection)
-                               (setq magic-setup--connection nil))
-                             (when-let ((events (get-buffer "*llmkit events*")))
-                               (ignore-errors (kill-buffer events))))))
+            (magic-setup--make-connection
+             :name "llmkit"
+             :process proc
+             :request-dispatcher #'ignore
+             :notification-dispatcher #'ignore
+             :on-shutdown
+             (lambda (connection)
+               (when (eq connection magic-setup--connection)
+                 (setq magic-setup--connection nil))
+               (when (buffer-live-p stderr)
+                 (ignore-errors (kill-buffer stderr)))
+               (when-let ((events (get-buffer "*llmkit events*")))
+                 (ignore-errors (kill-buffer events))))))
       (setq magic-setup--server-info
             (jsonrpc-request magic-setup--connection 'initialize
                              (list :clientInfo (list :name "MagicELISP"

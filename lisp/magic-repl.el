@@ -1,6 +1,5 @@
 ;;; magic-repl.el --- Prompt and Lisp evaluation in one live session -*- lexical-binding: t; -*-
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
-;; Package-Requires: ((emacs "30.1"))
 
 ;;; Commentary:
 ;; M-x magic-repl opens the plain Text loop. C-c C-l switches to real

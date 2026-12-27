@@ -68,7 +68,7 @@ Lisp function replaced it with the command name. One undo restored the guide.
 
 ## Try it
 
-With **Emacs 30.1+ and Git**, press `M-:`, paste this form and press
+With **Emacs 29.1+ and Git**, press `M-:`, paste this form and press
 `RET` to install from the current development branch.
 
 ```elisp
@@ -97,7 +97,8 @@ again and confirm with `C-c C-c`.
 <details>
 <summary>Install with use-package, a release archive or a checkout</summary>
 
-For your init file, use the built-in `use-package` with the latest Git revision.
+On **Emacs 30.1+**, the built-in `use-package` supports this init file form.
+On Emacs 29, use the `package-vc-install` form above.
 
 ```elisp
 (use-package magic
@@ -106,9 +107,10 @@ For your init file, use the built-in `use-package` with the latest Git revision.
 ```
 
 For the packaged release, install
-[`magic-0.3.10.tar`](https://github.com/magilegis/MagicELISP/releases/download/v0.3.10/magic-0.3.10.tar)
-with `M-x package-install-file`. This release predates `magic-try`. Evaluate
-`(require 'magic-semantic-edit)` and follow the manual example below.
+[`magic-0.3.10.1.tar`](https://github.com/magilegis/MagicELISP/releases/download/v0.3.10.1/magic-0.3.10.1.tar)
+with `M-x package-install-file`. This release includes `magic-try` and supports
+Emacs 29.1+. Evaluate `(require 'magic-semantic-edit)` if you want the manual
+example below.
 
 For a checkout, start a clean session from its root with the interactive
 tools loaded:
@@ -128,6 +130,11 @@ Keep the checkout’s `lisp/` and `library/` directories together.
 
 </details>
 
+The core runtime, `magic-try`, preparation, setup and llm-kit integration work
+on Emacs 29.1+. Source-position indexing in Magic Studio (`magic-studio-load.el`
+and `M-x magic-studio` source indexing) still requires Emacs 30.1 because
+Emacs 29 lacks `read-positioning-symbols`.
+
 ### Try the manual example above
 
 1. Copy the two sentences about `C-c C-c` above into an empty text buffer.
@@ -141,9 +148,9 @@ try it in the prompt REPL.
 
 ### Connect a model
 
-Follow the [llm-kit 0.3.3 installation instructions](https://github.com/magilegis/llm-kit/releases/tag/v0.3.3)
-with Python 3.12 or later. Configure your [provider](https://github.com/magilegis/llm-kit/blob/v0.3.3/CONFIG.md)
-and start Emacs from the shell with that virtual environment active.
+For live inference, [install llm-kit](https://github.com/magilegis/llm-kit#install).
+llm-kit 0.3.3.1 and current source support Python 3.11+. Start Emacs from the
+shell with the virtual environment active.
 In Emacs, use `M-: (executable-find "llmkit") RET` to check which executable
 Emacs will run. If it returns `nil`, check your Emacs `exec-path`.
 

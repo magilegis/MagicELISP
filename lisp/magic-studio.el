@@ -1,6 +1,5 @@
 ;;; magic-studio.el --- Native, navigable readings of Magic programs -*- lexical-binding: t; -*-
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
-;; Package-Requires: ((emacs "30.1"))
 
 ;;; Commentary:
 ;; M-x magic-studio in an ordinary source buffer. C-c m a keeps code
