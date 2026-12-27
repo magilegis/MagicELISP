@@ -130,10 +130,9 @@ Keep the checkout’s `lisp/` and `library/` directories together.
 
 </details>
 
-The core runtime, `magic-try`, preparation, setup and llm-kit integration work
-on Emacs 29.1+. Source-position indexing in Magic Studio (`magic-studio-load.el`
-and `M-x magic-studio` source indexing) still requires Emacs 30.1 because
-Emacs 29 lacks `read-positioning-symbols`.
+To explore the code on Emacs 29.1 or later, open a Lisp file containing
+a `magic-defatom` form and run `M-x magic-studio`. Studio reads the source
+without evaluating the program or calling a model.
 
 ### Try the manual example above
 

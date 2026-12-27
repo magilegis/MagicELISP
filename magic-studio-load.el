@@ -2,14 +2,14 @@
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
 
 ;;; Commentary:
-;; M-x load-file this file in an Emacs 30.1+ session. This does not edit
+;; M-x load-file this file in an Emacs 29.1+ session. This does not edit
 ;; your init files, contact a provider or load an application.
 ;;; Code:
 (let* ((root (file-name-directory (or load-file-name buffer-file-name)))
        (library (expand-file-name "lisp" root))
        (active (and (featurep 'magic) (symbol-file 'magic--dispatch 'defun))))
-  (when (version< emacs-version "30.1")
-    (user-error "Studio's positioned Elisp reader needs Emacs 30.1 or later"))
+  (when (version< emacs-version "29.1")
+    (user-error "Magic Studio requires Emacs 29.1 or later"))
   (when (and (featurep 'magic)
              (not (and active (file-in-directory-p active library))))
     (user-error "Another Magic runtime is loaded. Use a fresh Emacs for this checkout"))
