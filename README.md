@@ -116,7 +116,7 @@ For a checkout, start a clean session from its root with the interactive
 tools loaded:
 
 ```sh
-emacs -Q -L lisp -l magic-studio-start -l magic-semantic-edit
+emacs -Q -L lisp -l magic-studio-start -l magic-semantic-edit -l magic-setup
 ```
 
 In an existing Emacs, evaluate the following with the path to your checkout.
@@ -125,6 +125,7 @@ Keep the checkout’s `lisp/` and `library/` directories together.
 ```elisp
 (add-to-list 'load-path (expand-file-name "~/src/MagicELISP/lisp"))
 (require 'magic-studio-start)
+(require 'magic-setup)
 (require 'magic-semantic-edit)
 ```
 

@@ -20,7 +20,8 @@ MagicELISP extends Emacs Lisp with semantic operations.  This manual
 shows how to write an Atom, combine calls into a Molecule and use the
 standard library to work on the original objects in Emacs.
 
-Start with @ref{Connecting} to configure llm-kit, then @ref{A First Call}.
+Start with @ref{Starting Emacs}, then preview a request in @ref{A First Call}.
+You can try both steps before installing llm-kit.
 For a complete command see @ref{Log Program}.  For a checked edit see
 @ref{Occurrence Program}.  Use @ref{Catalog} to look up an operation
 by family, or @ref{Helpers} for the supporting Lisp functions.
@@ -36,7 +37,7 @@ In Info, type @kbd{m} to choose a menu item, @kbd{u} to go up,
 @kbd{]} and @kbd{[} step through the manual in reading order.
 
 @menu
-* Getting Started::          Configure a provider and run an Atom.
+* Getting Started::          Preview a request, then run an Atom.
 * Language::                 Declarations, data, environments and evaluation.
 * Authoring::                Make a reusable Atom and write the log program.
 * Objects::                  Capture, project and check a live source.
@@ -79,18 +80,27 @@ change the cutoff without repeating the call.
 * A First Call::             Compare a preparation with a result.
 * A First Molecule::         Compose two calls and skip one on empty input.
 * Connecting::               Choose a tier and inspect what leaves Emacs.
-* Sample Files::             Three hands-on exercises with fixed replies.
+* Sample Files::             Try a search locally and find complete programs.
 @end menu
 
 @node Starting Emacs
 @section Starting Emacs
 @cindex load-path
 Use GNU Emacs 29.1 or later, including for Magic Studio source indexing.
-From the root of a MagicELISP checkout,
-start a clean session with this shell command.
+Choose one of the following ways to start.
+
+@strong{Release package.} Download @file{magic-0.3.10.1.tar} from the
+@uref{https://github.com/magilegis/MagicELISP/releases/tag/v0.3.10.1,MagicELISP release}.
+Run @kbd{M-x package-install-file} and select the tar file. The package
+name is @code{magic}. Setup commands are autoloaded. For the search
+exercise, evaluate @code{(require 'magic-semantic-edit)} once per session.
+Skip the checkout instructions and continue with the template check below.
+
+@strong{Source checkout.} From the root of the checkout, start a clean
+session with this shell command.
 
 @example
-emacs -Q -L lisp -l magic-studio-start -l magic-semantic-edit
+emacs -Q -L lisp -l magic-studio-start -l magic-semantic-edit -l magic-setup
 @end example
 
 In an existing Emacs, adjust the directory and evaluate these forms.
@@ -99,12 +109,17 @@ In an existing Emacs, adjust the directory and evaluate these forms.
 (add-to-list 'load-path
              (expand-file-name "~/src/MagicELISP/lisp"))
 (require 'magic-studio-start)
+(require 'magic-setup)
 (require 'magic-semantic-edit)
 @end example
 
-Keep @code{lisp/} and @code{library/} beside one another. Emacs uses @code{load-path}
-for Lisp code. The running program reads the template files separately.
-To check that both are present, evaluate the following in @code{*scratch*}
+Keep @code{lisp/} and @code{library/} beside one another. Loading
+@code{magic-setup} makes the setup commands available in a checkout.
+It does not start the helper.
+
+@strong{Check the templates.} Emacs uses @code{load-path} for Lisp code.
+The running program reads the template files separately. With either
+installation, evaluate the following in @code{*scratch*}
 with @kbd{C-j} after the last parenthesis in Lisp Interaction mode.
 
 @example
@@ -132,37 +147,45 @@ arguments. This matters when an editor calls it later.
 @node A First Call
 @section Inspect a question, then make the call
 @cindex local preparation
-Start with a library Atom. An Atom is a named operation that submits one
-request to a provider and returns Text, an Emacs Lisp string. A provider
-is the function that receives a prepared request. Configure llm-kit and a
-provider with @kbd{M-x magic-setup}, then evaluate:
+A log entry says the export completed. Its row counts tell a different
+story. What evidence would you give a reader asked to settle the question?
+
+Start with @code{magic-ask}, a library Atom. An Atom names one inference
+and returns Text, an Emacs Lisp string. You can inspect the question
+and the evidence together before you connect a model. Evaluate these
+forms in order.
 
 @example
 (require 'magic-library)
-(defvar my-question
-  '(("question" . "Did the whole export finish?")
-    ("text" . "Export complete. First 100 of 214 rows saved.")))
+(defvar my-question nil)
+(setq my-question
+      '(("question" . "Did the whole export finish?")
+        ("text" . "Export complete. First 100 of 214 rows saved.")))
 
-(magic-library-call 'magic-ask my-question)
-@end example
-
-The result is the configured model's actual Text reply. Change the question
-and repeat the form. To inspect exactly what would be received without sending
-inference, evaluate this instead.
-
-@example
 (magic-studio-inspect-prepared
  (magic-library-prepare 'magic-ask my-question))
 @end example
 
-Inspect the system instructions, the user message and the named values.
-Press @kbd{q} to leave the request unsent. Edit the text in @code{my-question}
-and prepare it again. The instructions came from the library. Your two
-strings supplied its variable parts, called Holes.
+In the preview, press @kbd{TAB} on a section to expand it. Find the
+instruction to support the answer with a quotation. Where did that
+instruction come from? The library supplied it. The two strings you
+provided fill named places in the template, called @dfn{Holes}.
 
-A preparation makes no provider call. The live call takes the normal
-dispatch path, including any configured budget and trace.
-See @ref{Call Accounting}.
+Press @kbd{q} to leave the request unsent. Change @code{214} to @code{100},
+evaluate the @code{setq} again and repeat the inspection. Compare the
+evidence in the two requests. So far, neither has left Emacs.
+
+To get an answer, follow @ref{Connecting} and configure the
+@code{generation} tier. Return to your Lisp buffer and evaluate this
+form once. It sends a request immediately.
+
+@example
+(magic-library-call 'magic-ask my-question)
+@end example
+
+The result is the model's reply to the current value of @code{my-question}.
+Check its quotation against the log entry. The live call uses the
+configured provider, budget and trace. See @ref{Call Accounting}.
 
 
 @node A First Molecule
@@ -203,6 +226,13 @@ its inputs. No conversation is implicit.
 @cindex privacy
 @cindex tiers
 MagicELISP reaches models through @code{llm-kit}, installed separately.
+For the first call, install the wheel from the
+@uref{https://github.com/magilegis/llm-kit/releases/tag/v0.3.3.1,llm-kit 0.3.3.1 release}
+with Python 3.11 or later. Start Emacs from the shell with the virtual
+environment active. If you restarted Emacs, repeat the loading and variable
+definitions from @ref{Starting Emacs} and @ref{A First Call}.
+Type @kbd{M-: (executable-find "llmkit") RET} to check the executable path.
+
 Run @kbd{M-x magic-setup}. On a fresh configuration it offers a guided choice:
 an existing configured provider; a local llama.cpp, Ollama or LM Studio
 endpoint; a supported subscription sign-in (OpenAI Codex, xAI Grok, Google
@@ -268,19 +298,35 @@ history and Studio readings require no provider. Decision-aware Atoms are
 ordinary LLM-backed operations; a compatible Decision-capable model can serve
 them with native probability answers when configured.
 
-A loopback service can forward requests elsewhere. Read labels as well
+The local helper can send requests to a remote provider. Read labels as well
 as bodies in a preview. Buffer names, paths, literal instructions and
 example values can all disclose information. Use disposable text while
 learning.
 
 
 @node Sample Files
-@section Sample programs
+@section Preview a search in a buffer
 @cindex example programs
-The release repository does not bundle demonstration programs. Every Atom
-call uses the configured llm-kit provider; template inspection and prepared
-request previews work without a provider. See @ref{Log Program} and
-@ref{Occurrence Program} for complete program listings.
+@cindex search, previewing
+Evaluate @code{(require 'magic-semantic-edit)}. Switch to a new text
+buffer and insert this line.
+
+@example
+Press C-c C-c to save. Press C-c C-c to send.
+@end example
+
+Leave the region inactive. Run @kbd{M-x magic-semantic-select}. Enter
+@code{C-c C-c} as the literal text, replacing any initial input. At the
+second prompt enter @samp{Select the key that sends a request.}
+
+Both occurrences are in one paragraph. Look for that paragraph in the
+preview. Emacs has already found the literal matches. The question for
+the model is which occurrence satisfies the condition. Press @kbd{q}
+to quit without sending anything.
+
+For a complete command that uses the answer, see @ref{Occurrence Program}.
+To write your own Atom, start with @ref{Worksheet}, export it there and
+use it in @ref{Log Program}. Both programs are printed in this manual.
 
 
 @node Language
@@ -717,7 +763,7 @@ under an existing parent. The export contains @code{my-export-status.el}
 and @code{templates/}. It omits sample bindings, provider settings and
 history. Every literal passage remains, including any duplicate of the
 example you left in the prose. An existing destination is refused.
-You can also use the exported copy in @ref{Sample Files}.
+Keep the exported directory for @ref{Log Program}.
 
 
 @node Log Program
@@ -728,9 +774,8 @@ Save the following definitions in @code{export-review.el} beside the
 @code{export-status/} directory. Use lexical binding as in @ref{Starting Emacs}.
 Load the file as a unit so @code{load-file-name} identifies the right parent.
 For strict byte compilation, give the exported declaration file its
-own lexical-binding header as in @ref{Starting Emacs}. The accompanying
-example includes it. The declaration below informs the byte compiler
-about the function loaded from that file.
+own lexical-binding header as in @ref{Starting Emacs}. The declaration
+below informs the byte compiler about the function loaded from that file.
 
 @example
 (require 'magic-library)
@@ -1347,8 +1392,8 @@ same distinction.
 @section Replace just the intended key
 @cindex replacement
 @cindex undo
-First try the interactive route. Copy the sentence pair into a fresh
-text buffer. Load @code{magic-semantic-edit}. Run @kbd{M-x magic-semantic-select},
+First try the interactive route. Copy the sentence pair from
+@ref{Sample Files} into a fresh text buffer. Load @code{magic-semantic-edit}. Run @kbd{M-x magic-semantic-select},
 enter @code{C-c C-c} as literal text and ask for the key used to send.
 Inspect the preparation. Submit with @kbd{C-c C-c} and confirm. Back in the
 source, visit candidates with @kbd{M-x magic-semantic-jump}. At a match
@@ -1375,8 +1420,8 @@ operation takes the criterion first, then sources, then literal.
 The literal search is local. If there are no occurrences, the search returns @code{:absent}
 without inference. Otherwise each matching paragraph is included once. The
 model can see surrounding text. Each retained selection must contain
-the literal exactly once. For a complete local preparation example see @code{my-key-lab}
-in @ref{Sample Files}.
+the literal exactly once. For a local preview using the same two sentences,
+see @ref{Sample Files}.
 
 If you already reviewed the interactive search, use its retained objects
 instead of asking again. Evaluate this definition, then run the command
@@ -2356,8 +2401,7 @@ ordinary preparation and leaves an earlier preparation intact.
 (let ((item (magic-library-prepare
              'magic-ask '(("question" . "What happened?")
                           ("text" . "The job stopped.")))))
-  (magic-studio-prepare-components
-   "magic-ask" "generation" "Ask" "What happened?" nil))
+  (magic-studio-inspect-prepared item))
 @end example
 
 A frozen request preserves inputs; invoking it later requires a configured
@@ -2685,11 +2729,9 @@ editor in Studio.
 
 The next chapter lists additional Lisp building blocks. See @ref{Helpers}.
 
-To find the Atom at point from a Lisp buffer, load the optional
-@code{magicelisp-info.el} supplied beside the compiled manual. Run
-@kbd{M-x magicelisp-info-lookup} and accept the symbol at point or enter
-a topic. The helper adds the manual directory for the session and
-leaves existing key bindings in place.
+To look up a library entry in this manual, type @kbd{i magic-ask RET}
+in Info. Type @kbd{l} to return here. For a list of names, see
+@ref{Function Index}.
 
 For an Atom, each keyword names a required string. The logical
 templates appear in system, user order. All Atoms return raw Text.
